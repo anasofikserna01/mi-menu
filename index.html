@@ -227,7 +227,7 @@ h=`<h1>Mi menú</h1><div class="days">${Array.from({length:s.dias},(_,j)=>D[j%7]
 filtro()+(r?`<div class="c"><div class="row"><div><span class="tag">${C[t]} del ${D[day%7].toLowerCase()}</span><h2 data-open="${esc(r.n)}" role="button" tabindex="0" style="cursor:pointer">${esc(r.n)} ›</h2><small>~${$(porcion(r))} por persona</small></div><span class="plate">${ico(r.n)}</span></div><p><button class="p w" data-open="${esc(r.n)}">Empezar a cocinar</button></p></div>`:'<div class="c"><h2>¿Qué cocinamos?</h2><p>Arma tu semana con un toque.</p></div>')+
 C.map((c,t)=>{const n=s.plan[day+'-'+t],x=find(n);return `<h2>${c}</h2><div class="c row"><span class="plate">${x?ico(x.n):'➕'}</span><div>${x?`<b data-open="${esc(x.n)}" role="button" tabindex="0" style="display:block;cursor:pointer;font-size:1.1rem;padding:.3rem 0">${esc(x.n)} ›</b><small>~${$(porcion(x))} por persona</small>${fuera(x)}`:'<small>Sin elegir</small>'}<button data-hecho="${day},${t}">${marcada(day,t)?'✅ Cocinada':'Marcar cocinada'}</button><select aria-label="Cambiar ${c}" data-k="${day}-${t}"><option value="">${x?'Quitar':'Elegir receta'}</option>${all().filter(r=>es(r,t)&&(ok(r)||r.n==n)).map(r=>`<option ${n==r.n?'selected':''}>${esc(r.n)}</option>`).join('')}</select></div></div>`}).join('')+
 ''}
-if(tab==2)h=`<h1>Cocina</h1>${filtro()}${panelIG()}<div class="c"><label class="p">＋ Subir recetas<input type="file" id="file" accept=".pdf,.txt,text/plain,application/pdf" hidden></label><details style="box-shadow:none;padding:0;margin:.8rem 0 0"><summary>Pegar texto</summary><textarea id="txt" rows="4">${esc(draft)}</textarea><button class="p w" id="imp" ${busy?'disabled':''}>Guardar recetas</button></details><p id="msg" role="status">${esc(msg)}</p></div>`+all().filter(ok).map(r=>`<div class="c row" data-open="${esc(r.n)}" role="button" tabindex="0" style="cursor:pointer"><span class="plate">${ico(r.n)}</span><div><b>${esc(r.n)}</b><br><small>${etiqueta(r)}, ~${$(porcion(r))}</small>${fuera(r)}</div><span aria-hidden="true" style="font-size:1.6rem;color:var(--mu)">›</span></div>`).join('')+(s.borradas.length?`<p><button class="w" id="restaurar">Restaurar recetas originales (${s.borradas.length})</button></p>`:'');
+if(tab==2)h=`<h1>Cocina</h1>${filtro()}${panelSubir()}`+all().filter(ok).map(r=>`<div class="c row" data-open="${esc(r.n)}" role="button" tabindex="0" style="cursor:pointer"><span class="plate">${ico(r.n)}</span><div><b>${esc(r.n)}</b><br><small>${etiqueta(r)}, ~${$(porcion(r))}</small>${fuera(r)}</div><span aria-hidden="true" style="font-size:1.6rem;color:var(--mu)">›</span></div>`).join('')+(s.borradas.length?`<p><button class="w" id="restaurar">Restaurar recetas originales (${s.borradas.length})</button></p>`:'');
 if(tab==3){const x=shop(s.plan),buy=x.rows.filter(r=>!r.casa),casa=x.rows.filter(r=>r.casa);h=`<h1>Lista de compras</h1><div class="c"><span class="tag">Total en D1, ${s.pp} persona(s)</span>${resumen()}</div><div class="c">${buy.map(r=>`<label class="it"><input type="checkbox" data-c="${esc(r.k)}" ${s.done[r.k]?'checked':''}><span>${esc(r.k)}<br><small>${r.x?`${r.n} × ${esc(r.x.c.n)}${r.x.f?'':' (cantidad aprox.)'}`:`${+r.q.toFixed(1)||''} ${esc(r.u)}, fuera de D1`}</small></span><b>${r.n?$(r.c):''}</b><button data-ya="${esc(r.k)}">Ya tengo</button></label>`).join('')||'No hay nada por comprar.'}</div>${casa.length?`<div class="c"><small>Ya lo tienes en casa: ${casa.map(r=>esc(r.k)).join(', ')}</small></div>`:''}`}
 if(tab==4)h='';
 if(tab==1)h=`<h1>Plan de la semana</h1><div class="c">${resumen()}<p><button class="p w" id="auto">✨ Armar menú económico</button></p><label><small>O escribe tu precio por plato, por persona ($)</small><input class="w" id="plato" type="number" min="0" step="500" placeholder="Ej: 2000" value="${s.plato}"></label><p><button class="w" id="verprecio">Ver opciones con este precio</button></p>${opcionesPrecio()}</div>`+Array.from({length:s.dias},(_,j)=>D[j%7]).map((d,j)=>`<div class="c"><b>${d} ${fecha(j)}</b>${C.map((c,t)=>{const r=find(s.plan[j+'-'+t]);return `<div class="it"><span>${r?ico(r.n):'➕'} <small>${c}</small><br>${r?esc(r.n):'Sin elegir'}</span><button data-ir="${j}">Ver día</button></div>`}).join('')}</div>`).join('');
@@ -269,7 +269,7 @@ msg=n?`Guardé ${n} receta(s). Revisa las cantidades.${ya?` ${ya} ya la(s) tení
 catch(e){msg='No se pudieron separar las recetas. Revisa tu clave en el ayudante o intenta con menos texto.'}
 busy=false;draw();if(/^(Guardé|Ya tenías)/.test(msg))borrarAviso()}
 document.onclick=e=>{const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;
-if(t.id=='igbtn')return desdeInstagram();if(t.id=='igok')return conectarIG();if(t.id=='bajar')return descargarApp();if(t.id=='borrar')return borrar(t);if(t.id=='menos'||t.id=='mas')return porciones(t.id=='mas'?1:-1);if(t.id=='restaurar')return restaurar();
+if(t.id=='igbtn')return desdeInstagram();if(t.dataset.reint!=null)return reintentar(+t.dataset.reint);if(t.id=='igok')return conectarIG();if(t.id=='bajar')return descargarApp();if(t.id=='borrar')return borrar(t);if(t.id=='menos'||t.id=='mas')return porciones(t.id=='mas'?1:-1);if(t.id=='restaurar')return restaurar();
 if(d.open)return ver(d.open);if(t.id=='edit')return editar();if(t.id=='volver')return fic();if(t.id=='guardar')return guardar();
 if(d.emo){emo=d.emo;return marcar()}
 if(d.tipo){const on=t.getAttribute('aria-pressed')!='true';t.setAttribute('aria-pressed',on);t.textContent=(on?'✓ ':'')+CATS[+d.tipo];return}
@@ -295,7 +295,7 @@ if(t.id=='addex'){const x=document.getElementById('ex').value.trim();if(x)s.extr
 if(t.id=='cerrar'){if(voz)voz.cancel();return dlg.close()}if(d.solo){s.solo=d.solo=='1'}else if(d.day){day=+d.day}else if(d.tab){tab=+d.tab;scrollTo(0,0)}else if(t.id=='auto')auto();else if(t.id=='imp')return importar();
 else if(d.del){const n=s.mine.splice(+d.del,1)[0].n;for(const k in s.plan)if(s.plan[k]==n)delete s.plan[k]}else return;save();draw()};
 document.onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('[role=button][data-open]')){e.preventDefault();ver(e.target.dataset.open)}};
-document.oninput=e=>{if(e.target.id=='txt')draft=e.target.value;if(e.target.id=='ex'){const q=norm(e.target.value.trim());document.getElementById('sx').innerHTML=q.length<2?'':s.cat.map((c,i)=>[c,i]).filter(([c])=>norm(c.n).includes(q)).slice(0,6).map(([c,i])=>`<button class="w" style="margin-top:.3rem;text-align:left" data-sx="${i}">${esc(c.n)} · ${$(c.$)}</button>`).join('')}
+document.oninput=e=>{if(e.target.id=='txt')draft=e.target.value;if(e.target.id=='igurl')igurl=e.target.value;if(e.target.id=='ex'){const q=norm(e.target.value.trim());document.getElementById('sx').innerHTML=q.length<2?'':s.cat.map((c,i)=>[c,i]).filter(([c])=>norm(c.n).includes(q)).slice(0,6).map(([c,i])=>`<button class="w" style="margin-top:.3rem;text-align:left" data-sx="${i}">${esc(c.n)} · ${$(c.$)}</button>`).join('')}
 if(e.target.id=='busca')lista(e.target.value)};
 document.onchange=async e=>{const t=e.target,d=t.dataset;if(t.id=='img'){const f=t.files[0];t.value='';if(f)agregarImagen(f);return}if(t.closest('dialog'))return;
 if(t.id=='file'){const f=t.files[0];if(!f)return;try{draft=/pdf$/i.test(f.name)?await pdfText(f):await f.text();if(draft.trim()){t.value='';return importar()}msg='El archivo no tiene texto (¿es un PDF escaneado?).'}catch(x){msg='No pude leer el archivo.'}return draw()}
@@ -315,8 +315,12 @@ else if(d.pr){t.value===''?delete s.pr[d.pr]:s.pr[d.pr]=+t.value}
 else return;save();draw()};
 // ---- Receta desde un enlace de Instagram ----
 const lee=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
-let igmsg='',igurl='',igocupado=false;
-const panelIG=()=>{const listo=lee('igpuente')&&lee('igclave');return `<div class="c"><b>Receta desde Instagram</b><textarea class="w" id="igurl" rows="4" placeholder="Pega uno o varios enlaces de reels, uno debajo de otro">${esc(igurl)}</textarea><button class="p w" id="igbtn" ${igocupado?'disabled':''}>${igocupado?'Leyendo…':'Guardar recetas'}</button><p role="status">${esc(igmsg)}</p><details style="box-shadow:none;padding:0"${listo?'':' open'}><summary>Conectar puente</summary><input class="w" id="igp" type="url" placeholder="Dirección del puente (https://….workers.dev)" value="${esc(lee('igpuente'))}"><input class="w" id="igc" type="password" autocomplete="off" placeholder="Contraseña del puente" value="${esc(lee('igclave'))}"><button class="w" id="igok">Guardar conexión</button></details></div>`};
+let igmsg='',igurl='';
+const abiertos=new Set();
+document.addEventListener('toggle',e=>{const d=e.target;if(['subir','subtxt','subig'].includes(d.id))d.open?abiertos.add(d.id):abiertos.delete(d.id)},true);
+const op=id=>`id="${id}"${abiertos.has(id)?' open':''}`,plano='style="box-shadow:none;padding:0;margin:.8rem 0 0"';
+const panelSubir=()=>`<details ${op('subir')} ${plano}><summary class="p w" style="list-style:none;text-align:center">＋ Subir receta</summary><div class="c"><label class="w" style="display:block;font-weight:600;cursor:pointer">📄 Subir PDF o archivo<input type="file" id="file" accept=".pdf,.txt,text/plain,application/pdf" hidden></label><details ${op('subtxt')} ${plano}><summary>📝 Pegar texto</summary><textarea id="txt" rows="4">${esc(draft)}</textarea><button class="p w" id="imp" ${busy?'disabled':''}>Guardar recetas</button></details><details ${op('subig')} ${plano}><summary>📸 Enlace de Instagram</summary>${panelIG()}</details><p id="msg" role="status">${esc(msg)}</p></div></details>`;
+const panelIG=()=>{const listo=lee('igpuente')&&lee('igclave');return `<div><input class="w" id="igurl" type="text" inputmode="url" autocomplete="off" placeholder="Pega el enlace del reel" value="${esc(igurl)}"><button class="p w" id="igbtn">Agregar a la lista</button><p><small>Hasta 5 en espera. Puedes pegar el siguiente mientras lee.</small></p><div id="igestado" role="status">${estadoIG()}</div><details style="box-shadow:none;padding:0"${listo?'':' open'}><summary>Conectar puente</summary><input class="w" id="igp" type="url" placeholder="Dirección del puente (https://….workers.dev)" value="${esc(lee('igpuente'))}"><input class="w" id="igc" type="password" autocomplete="off" placeholder="Contraseña del puente" value="${esc(lee('igclave'))}"><button class="w" id="igok">Guardar conexión</button></details></div>`};
 function conectarIG(){const p=document.getElementById('igp').value.trim(),c=document.getElementById('igc').value.trim();if(!/^https:\/\//.test(p)||!c)igmsg='Escribe la dirección (con https://) y la contraseña.';else try{localStorage.setItem('igpuente',p);localStorage.setItem('igclave',c);igmsg='Conexión guardada.'}catch(e){igmsg='No pude guardar en este navegador.'}draw()}
 const aBase64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
 async function pideReceta(parts){const g=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave()},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json'}})});
@@ -343,21 +347,29 @@ if(!sirve(j))throw Error('No encontré una receta en esa publicación.');
 return {j,soloTexto}}
 function guardaReel(j,soloTexto){const x=R(String(j.n).trim(),limpiaTipos(j.t),j.i.map(a=>[String(a[0]).toLowerCase(),+a[1]||0,String(a[2]||'')]),limpiaPasos(j.p));
 const ya=repetida(x);if(ya)return 'Ya tenías: '+ya.n+'.';
-const b=x.n;let c=2;while(find(x.n))x.n=b+' ('+c+++')';x.e=String(j.e||'').slice(0,4);s.mine.push(x);save();cotejar().then(draw).catch(()=>{});
+const b=x.n;let c=2;while(find(x.n))x.n=b+' ('+c+++')';x.e=String(j.e||'').slice(0,4);s.mine.push(x);save();cotejar().then(refresca).catch(()=>{});
 return 'Guardé '+x.n+'.'+(veto(x)?' Ojo: tiene algo que evitas.':'')+(soloTexto?' Solo pude leer la descripción.':'')}
-async function desdeInstagram(){if(igocupado)return;igurl=document.getElementById('igurl').value.trim();
-const di=m=>{igmsg=m;draw()};
+let colaIG=[],activos=0,despierta=null;
+const estadoIG=()=>(igmsg?`<p>${esc(igmsg)}</p>`:'')+colaIG.map((x,i)=>`<p><b>Reel ${i+1}:</b> ${esc(x.texto)}${x.estado=='fallo'?` <button data-reint="${i}">Reintentar</button>`:''}</p>`).join('');
+const pintaIG=()=>{const e=document.getElementById('igestado');if(e)e.innerHTML=estadoIG()};
+function refresca(){const a=document.activeElement;if(a&&(a.id=='igurl'||a.id=='txt'))pintaIG();else draw()}
+const pendientes=()=>colaIG.filter(x=>x.estado=='espera'||x.estado=='leyendo').length;
+function desdeInstagram(){const caja=document.getElementById('igurl');igurl=caja.value.trim();
+const di=m=>{igmsg=m;pintaIG()};
 const enlaces=[...new Set(igurl.match(/https?:\/\/[^\s,]+?(?=https?:\/\/|[\s,]|$)/g)||[])];
-if(!enlaces.length)return di('Pega primero al menos un enlace.');if(!lee('igpuente')||!lee('igclave'))return di('Primero conecta el puente.');if(!clave())return di('Falta tu clave de Gemini.');
-igocupado=true;let despierta=null;try{despierta=await navigator.wakeLock?.request('screen')}catch(e){}
-const hechos=[],faltan=[...enlaces];
-for(let k=0;k<enlaces.length;k++){const n=(k+1)+' de '+enlaces.length;
-try{const {j,soloTexto}=await leeReel(enlaces[k],m=>di([...hechos,'Receta '+n+': '+m].join(' · ')));
-hechos.push(guardaReel(j,soloTexto));faltan.splice(faltan.indexOf(enlaces[k]),1)}
-catch(e){const m=e.message=='Failed to fetch'||e.message=='Load failed'?'No pude conectar. Revisa tu internet y el puente.':e.message;hechos.push('Enlace '+(k+1)+': '+m);if(e.parar)break}}
-try{despierta?.release()}catch(e){}
-igurl=faltan.join('\n');igocupado=false;
-di(hechos.join(' · ')+(faltan.length?' · Dejé en la casilla los que faltaron.':' · Revisa las cantidades.'))}
+if(!enlaces.length)return di('Pega primero un enlace.');if(!lee('igpuente')||!lee('igclave'))return di('Primero conecta el puente.');if(!clave())return di('Falta tu clave de Gemini.');
+if(!pendientes())colaIG=[];
+const sobran=[];igmsg='';
+for(const url of enlaces){if(colaIG.some(x=>x.url==url&&x.estado!='fallo'))igmsg='Ese enlace ya está en la colaIG.';else if(pendientes()>=5){sobran.push(url);igmsg='Ya hay 5 en espera. Agrega el resto cuando termine uno.'}else colaIG.push({url,estado:'espera',texto:'en espera'})}
+igurl=sobran.join(' ');caja.value=igurl;avanza();pintaIG()}
+function reintentar(i){const x=colaIG[i];if(!x||x.estado!='fallo'||pendientes()>=5)return;x.estado='espera';x.texto='en espera';avanza();pintaIG()}
+function avanza(){let x;while(activos<2&&(x=colaIG.find(y=>y.estado=='espera')))procesa(x)}
+async function procesa(x){activos++;x.estado='leyendo';
+if(activos==1)navigator.wakeLock?.request('screen').then(w=>{activos?despierta=w:w.release()}).catch(()=>{});
+try{const {j,soloTexto}=await leeReel(x.url,m=>{x.texto=m;pintaIG()});x.texto=guardaReel(j,soloTexto);x.estado='listo'}
+catch(e){x.estado='fallo';x.texto=e.message=='Failed to fetch'||e.message=='Load failed'?'No pude conectar. Revisa tu internet y el puente.':e.message;
+if(e.parar)for(const y of colaIG)if(y.estado=='espera'){y.estado='fallo';y.texto='en pausa por el error anterior'}}
+activos--;avanza();if(!activos){despierta?.release().catch(()=>{});despierta=null}refresca()}
 // ---- Gemini: recetas, ayudante y conversación por voz ----
 const clave=()=>{try{return localStorage.getItem('gkey')||''}catch(e){return ''}};
 async function gem(m,json){const k=clave(),fallo=c=>Object.assign(new Error(c),{code:c});if(!k)throw fallo('falta tu clave de Gemini');
