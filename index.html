@@ -141,7 +141,9 @@ const emoji=n=>{const e0=find(n)?.e;if(e0)return e0;const l=n.toLowerCase();for(
 const porcion=r=>r.i.reduce((a,[k,q,u])=>{const x=info(k,u);return a+(x&&x.f?q*x.f/x.c.s*x.c.$:0)},0);
 const fecha=j=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7+j);return d.getDate()};
 let porc=1,rec=null,paso=0,chat=[],espera=false;
-const pasos=r=>{const l=String(r.p||'').split(/\n+|;\s*|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);return l.length==1&&l[0].split(/,(?!\d)\s*/).length>2?l[0].split(/,(?!\d)\s*(?:y\s+)?/).filter(Boolean):l};
+const mayus=x=>x.replace(/^([¡¿("“]*)(\p{Ll})/u,(m,a,l)=>a+l.toUpperCase());
+const pasos=r=>cortaPasos(r).map(mayus);
+const cortaPasos=r=>{const l=String(r.p||'').split(/\n+|;\s*|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);return l.length==1&&l[0].split(/,(?!\d)\s*/).length>2?l[0].split(/,(?!\d)\s*(?:y\s+)?/).filter(Boolean):l};
 const limpiaPasos=p=>pasos({p:[].concat(p||'').join('\n')}).join('\n');
 const cerca=()=>all().filter(r=>ok(r)&&r.i.every(([k,q,u])=>inD1(k,u))&&porcion(r)>0).sort((a,b)=>Math.abs(porcion(a)-s.plato)-Math.abs(porcion(b)-s.plato));
 function opcionesPrecio(){if(!s.plato)return '';const ya=cocinadas((new Date().getDay()+6)%7),l=cerca().filter(r=>!ya.has(r.n)).slice(0,6);
