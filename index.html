@@ -183,7 +183,7 @@ try{const sample=await ia();const ctx=`Eres un ayudante y chef de cocina. Respon
 const a=await sample(hist.map((m,i)=>({role:m.role,content:i?m.content:ctx+m.content})));const [texto,json]=a.text.split(/\n?RECETA:/);resp={role:'assistant',content:texto.trim()};
 if(json)try{const j=JSON.parse(json.slice(json.indexOf('{'),json.lastIndexOf('}')+1)),x=R(String(j.n),limpiaTipos(j.t),j.i.map(a=>[String(a[0]).toLowerCase(),+a[1]||0,String(a[2]||'')]),String(j.p||''));
 if(veto(x))resp.content='La receta que salió incluía algo que evitas, así que no la guardé. Pídeme otra.';else if(repetida(x)){resp.receta=repetida(x).n;resp.content+='\nEsa receta ya la tenías: **'+resp.receta+'**.'}else{const b=x.n;let c=2;while(find(x.n))x.n=b+' ('+c++ +')';s.mine.push(x);save();resp.receta=x.n;resp.content+='\nGuardé **'+x.n+'** en tus recetas.';cotejar().then(draw).catch(()=>{})}}catch(e){resp.content+='\nNo pude guardar la receta. Pídemela otra vez.'}}
-catch(e){resp={role:'assistant',content:'No pude responder. Intenta de nuevo.'}}
+catch(e){const c=e&&(e.code||e.message)||'';resp={role:'assistant',content:'No pude responder. '+(c=='rate_limited'?'Llegaste al límite de uso de Gemini; intenta más tarde.':c=='not_granted'?'Revisa tu clave de Gemini.':'Intenta de nuevo. ('+c+')')}}
 hist.push(resp);espera=false;if(dlg.open){fic();}}
 let corr='';
 function lista(q){const l=s.cat.map((c,i)=>[c,i]).filter(([c])=>norm(c.n).includes(norm(q)));document.getElementById('res').innerHTML=`<button class="w" data-pick="-1">Fuera de D1</button>`+(l.map(([c,i])=>`<button class="w" style="margin-top:.4rem;text-align:left" data-pick="${i}">${esc(c.n)}</button>`).join('')||'<p>Sin resultados.</p>')}
@@ -315,7 +315,7 @@ const clave=()=>{try{return localStorage.getItem('gkey')||''}catch(e){return ''}
 async function gem(m,json){const k=clave(),fallo=c=>Object.assign(new Error(c),{code:c});if(!k)throw fallo('falta tu clave de Gemini');
 const contents=(typeof m=='string'?[{role:'user',content:m}]:m).map(x=>({role:x.role=='assistant'?'model':'user',parts:[{text:x.content}]}));
 const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents,generationConfig:json?{responseMimeType:'application/json'}:{}})});
-if(!r.ok)if(r.status==400||r.status==403)estado='Google rechazó la clave. Cámbiala en Perfil.';throw fallo(r.status==429?'rate_limited':r.status==400||r.status==403?'not_granted':'error '+r.status);
+if(!r.ok){if(r.status==400||r.status==403)estado='Google rechazó la clave. Cámbiala en Perfil.';throw fallo(r.status==429?'rate_limited':r.status==400||r.status==403?'not_granted':'error '+r.status)}
 const d=await r.json(),text=(d.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');return {text}}
 const sampleG=m=>gem(m);sampleG.json=async m=>JSON.parse((await gem(m,true)).text.replace(/```json|```/g,''));
 const ia=async()=>sampleG;
